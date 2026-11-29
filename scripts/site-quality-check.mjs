@@ -5,7 +5,7 @@ import {readFileSync,statSync,existsSync} from 'node:fs';
 import {resolve} from 'node:path';
 const root=resolve(import.meta.dirname,'..');
 const pages=['index','about','contact','services','courses','webdevelopment',
-  'digitalmarketing','invitation','invitation-samples','portfolio','order','track-order','review'];
+  'digitalmarketing','invitation','invitation-samples','portfolio','order','track-order','review','course-python','course-ms-office','course-photoshop','course-spoken-english','course-basic-computers','course-hardware'];
 let images=0,checks=0;
 for(const page of pages){
  const filename=resolve(root,page+'.html');

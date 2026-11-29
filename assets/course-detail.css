@@ -1,0 +1,46 @@
+/* AllBee course detail pages. Shared HVD typography and site theme tokens. */
+.ab-course-shell{width:min(1120px,100%);padding-inline:24px;margin-inline:auto}
+.ab-course-nav{border-bottom:1px solid var(--border);background:var(--s-0)}
+.ab-course-nav .ab-course-shell{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:78px}
+.ab-course-nav nav{display:flex;flex-wrap:wrap;gap:14px}
+.ab-course-nav nav a,.ab-course-back,.ab-course-detail-link{color:var(--teal);font-weight:700;text-decoration:none}
+.ab-course-nav nav a{min-height:44px;display:flex;align-items:center}
+.ab-course-skip{position:absolute;left:12px;top:-100px;background:var(--s-0);color:var(--ink);padding:12px;z-index:9999}
+.ab-course-skip:focus{top:12px}
+.ab-course-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center;padding-block:64px}
+.ab-course-hero>*{min-width:0}
+.ab-course-hero img{width:100%;height:auto;border-radius:var(--r-lg);box-shadow:var(--shadow-2)}
+.ab-course-kicker{color:var(--teal);font-weight:700;margin:24px 0 8px}
+.ab-course-hero h1{font-family:var(--font-display);font-size:clamp(36px,5vw,64px);line-height:1.08;margin:0 0 18px;overflow-wrap:break-word}
+.ab-course-desc{font-size:18px;line-height:1.65;color:var(--muted)}
+.ab-course-facts{display:flex;flex-wrap:wrap;gap:14px;margin:24px 0}
+.ab-course-facts>div{min-width:130px;background:var(--s-1);border:1px solid var(--border);border-radius:var(--r);padding:12px 16px}
+.ab-course-facts span,.ab-course-facts strong{display:block}
+.ab-course-facts span,.ab-course-note{font-size:13px;color:var(--muted)}
+.ab-course-facts strong{font-size:22px;color:var(--ink)}
+.ab-course-note{margin-top:12px;line-height:1.6}
+.ab-course-section{background:var(--s-1);padding-block:52px}
+.ab-course-content{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ab-course-content article{min-width:0;background:var(--s-0);border:1px solid var(--border);border-radius:var(--r-lg);padding:24px;line-height:1.7}
+.ab-course-content h2,.ab-course-faq h2{font-size:26px;margin-bottom:12px}
+.ab-course-content ul,.ab-course-content ol{padding-left:24px;margin-block:16px}
+.ab-course-content p{margin-bottom:16px;color:var(--muted)}
+.ab-course-faq{padding-block:48px}
+.ab-course-faq details{border-bottom:1px solid var(--border);padding:16px 0;line-height:1.65}
+.ab-course-faq details summary{font-weight:700;cursor:pointer;min-height:32px}
+.ab-course-faq details p{color:var(--muted);margin-top:8px}
+.ab-course-faq h2:not(:first-child){margin-top:32px}
+.ab-course-related{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ab-course-related a{padding:14px;border-radius:var(--r-sm);border:1px solid var(--border);color:var(--teal);font-weight:700;overflow-wrap:break-word}
+.course-detail :focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media(max-width:768px){
+  .ab-course-shell{padding-inline:20px}
+  .ab-course-hero{grid-template-columns:minmax(0,1fr);gap:28px;padding-block:36px}
+  .ab-course-content{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:440px){
+  .ab-course-nav .ab-course-shell{align-items:flex-start;flex-direction:column;padding-block:12px;gap:4px}
+  .ab-course-facts>div{flex:1;min-width:115px;padding:10px}
+  .ab-course-hero .btn-primary{width:100%;text-align:center}
+  .ab-course-related{grid-template-columns:minmax(0,1fr)}
+}

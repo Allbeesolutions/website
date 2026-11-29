@@ -23,7 +23,7 @@ window.AllBeeForms = {
       if (!value) return;
       lines.push(labelForField(field) + ': ' + value);
     });
-    lines.push('Page: ' + window.location.href.split('#')[0]);
+    lines.push('Page: ' + window.location.origin + window.location.pathname);
     return lines.join('\n');
   }
 
@@ -92,6 +92,7 @@ window.AllBeeForms = {
     form.dataset.renderTs = String(Date.now());
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      if(form.dataset.submitting==='1') return;
       const statusEl = form.querySelector('.form-status');
       const submitBtn = form.querySelector('[type="submit"]');
       const originalBtnText = submitBtn ? submitBtn.innerHTML : '';
@@ -101,6 +102,7 @@ window.AllBeeForms = {
         return;
       }
       if (typeof form.reportValidity === 'function' && !form.reportValidity()) return;
+      form.dataset.submitting='1'; form.setAttribute('aria-busy','true');
       if (submitBtn) { submitBtn.disabled = true; submitBtn.innerHTML = 'Sending securely...'; }
       submitLead(form, statusEl).then(function(result){
         showWhatsAppFollowUp(form, statusEl, {text:buildWhatsAppLeadMessage(form),lead_id:result.lead_id});
@@ -121,9 +123,30 @@ window.AllBeeForms = {
         }
         trackEvent('form_submit_capture_failed', { form_id: form.id || 'unknown' });
       }).finally(function(){
+        delete form.dataset.submitting; form.removeAttribute('aria-busy');
         if (submitBtn) { submitBtn.disabled = false; submitBtn.innerHTML = originalBtnText; }
       });
     });
+  }
+  const interest=document.getElementById('c-interest');
+  const requirements=document.getElementById('quote-requirements');
+  if(interest&&requirements){
+    const business=['Website Development','Digital Marketing','Branding & Design','Software / App'];
+    function syncRequirements(){
+      const show=business.includes(interest.value);
+      requirements.hidden=!show;
+      requirements.querySelectorAll('select').forEach(el=>{el.disabled=!show;});
+    }
+    const courseMap={python:'Python Programming','ms-office':'MS-Office Advanced',photoshop:'Photoshop Advanced','spoken-english':'Spoken English','basic-computers':'Basic Computers',hardware:'Hardware & Networking'};
+    const params=new URLSearchParams(location.search);
+    const selected=params.get('course');
+    const serviceMap={web:'Website Development',marketing:'Digital Marketing',apn:'APN Partnership'};
+    const service=params.get('service');
+    if(Object.hasOwn(serviceMap,service))interest.value=serviceMap[service];
+    if(Object.hasOwn(courseMap,selected))interest.value=courseMap[selected];
+    interest.addEventListener('change',syncRequirements);
+    interest.form.addEventListener('reset',()=>setTimeout(syncRequirements,0));
+    syncRequirements();
   }
   document.querySelectorAll('form[data-form="allbee"]').forEach(wireForm);
 

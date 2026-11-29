@@ -281,11 +281,16 @@ function renderGrid(filter){
   var list = filter === 'all'
     ? PF_PROJECTS
     : PF_PROJECTS.filter(function(p){ return p.categoryKey === filter; });
-  document.getElementById('pf-grid').innerHTML = list.map(function(p){ return cardHTML(p, true); }).join('');
+  var q=(document.getElementById('pf-search')?.value||'').trim().toLowerCase();
+  if(q)list=list.filter(function(p){return [p.name,p.category,p.summary,...(p.tech||[])].join(' ').toLowerCase().includes(q);});
+  document.getElementById('pf-grid').innerHTML = list.map(function(p){ return cardHTML(p, true); }).join('')||'<p>No matching projects. Try a different search.</p>';
+  document.getElementById('pf-result-count').textContent=list.length+' matching projects';
 }
 
 /* ---- Filter Tabs ---- */
 function initFilters(){
+  document.getElementById('pf-search').addEventListener('input',function(){renderGrid(document.querySelector('.pf-tab.active')?.dataset.filter||'all');});
+  document.querySelectorAll('.pf-tab').forEach(function(b){b.setAttribute('aria-pressed',String(b.classList.contains('active')));});
   document.querySelectorAll('.pf-tab').forEach(function(btn){
     btn.addEventListener('click', function(){
       document.querySelectorAll('.pf-tab').forEach(function(b){ b.classList.remove('active'); b.removeAttribute('aria-pressed'); });

@@ -60,7 +60,7 @@ for(const file of publicCss){
  assert.ok(!css.includes('Playfair Display')&&!/\bLato\b/.test(css),
    'Branded public CSS must not revert to the previous font pairing: '+file);
 }
-assert.equal(pages.length,24,'24 customer-facing HTML pages expected');
+assert.equal(pages.length,30,'30 customer-facing HTML pages expected');
 assert.equal(admins.length,5,'All five admin pages deliberately excluded');
 assert.equal(demos.length,39,'All 39 standalone invitation demos deliberately excluded');
 console.log(`HVD typography: ${pages.length} public pages, ${sources} Google Fonts links, ${publicCss.size} CSS files; ${admins.length} admin + ${demos.length} demo pages untouched PASS`);

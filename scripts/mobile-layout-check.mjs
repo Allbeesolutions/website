@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{
  try{
   const route=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
   if(route.startsWith('/api/')){
-   res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({ok:true,rows:[],reviews:[]}));return;
+   res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify(route==='/api/health'?{ok:true,ready:false,checks:{razorpay:false,webhook:false,appsScript:true}}:{ok:true,rows:[],reviews:[]}));return;
   }
   let file=path.resolve(root,'.'+(route==='/'?'/index.html':route));
   if(!file.startsWith(root+path.sep))throw Error('invalid path');
@@ -88,9 +88,69 @@ try{
      if(location.pathname==='/courses.html'&&w<=600){
       for(const el of document.querySelectorAll('[data-ab-style="s0087"],[data-ab-style="s0089"]'))check(gridCount(el)===1,'classroom gallery not stacked');
      }
-     if(location.pathname==='/order.html'&&w<=520){
-      const el=document.querySelector('#evGrid');check(!!el&&gridCount(el)===2,'event choices not arranged in two columns');
+     if(location.pathname==='/portfolio.html'){
+      const search=document.querySelector('#pf-search'), count=document.querySelector('#pf-result-count');
+      check(!!search&&!!count,'portfolio search available');
+      search.value='zzzz-no-project-999';search.dispatchEvent(new Event('input'));
+      check(count.textContent.startsWith('0 '),'portfolio empty search result');
+      search.value='';search.dispatchEvent(new Event('input'));
+      check(document.querySelectorAll('#pf-grid .pf-card').length>0,'portfolio search reset');
+     }
+     for(const details of document.querySelectorAll('.ab-package-compare')){
+      details.open=true;check(bounds(details),'package comparison overflow');check(document.documentElement.scrollWidth<=w+2,'comparison table escapes mobile viewport');details.open=false;
+     }
+     if(location.pathname==='/order.html'){
+      const el=document.querySelector('#evGrid');
+      if(w<=520)check(!!el&&gridCount(el)===2,'event choices not arranged in two columns');
       for(const item of el.children)if(visible(item))check(!clipped(item)&&bounds(item),'event choice clipped');
+      const choice=el.querySelector('.ev');
+      check(choice&&choice.getAttribute('role')==='button'&&choice.tabIndex===0,'keyboard event choice unavailable');
+      choice.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+      check(choice.classList.contains('sel')&&choice.getAttribute('aria-pressed')==='true','keyboard event selection failed');
+      document.getElementById('nextBtn').click();
+      const format=document.querySelector('#typeGrid .opt');format.dispatchEvent(new KeyboardEvent('keydown',{key:' ',bubbles:true,cancelable:true}));
+      check(format.getAttribute('aria-pressed')==='true','keyboard format selection failed');
+      document.getElementById('nextBtn').click();
+      const pkg=document.querySelector('#pkgGrid .opt');pkg.click();
+      check(pkg.getAttribute('aria-pressed')==='true','package selection failed');
+      document.getElementById('nextBtn').click();
+      const form=document.getElementById('custForm');form.name.value='Synthetic Check';form.mobile.value='9000000000';
+      document.getElementById('nextBtn').click();document.getElementById('nextBtn').click();
+      for(let i=0;i<12&&!document.getElementById('payBtn').textContent.includes('Save Order Request');i++)await new Promise(r=>setTimeout(r,50));
+      check(document.getElementById('payBtn').textContent.includes('Save Order Request'),'disabled gateway must offer request not payment');
+      check(visible(document.getElementById('payBtn'))&&bounds(document.getElementById('payBtn')),'confirmation CTA outside viewport');
+      // Never submit the order or any actual customer information.
+     }
+     if(location.pathname==='/contact.html'){
+      const interest=document.getElementById('c-interest'),fields=document.getElementById('quote-requirements');
+      interest.value='Website Development';interest.dispatchEvent(new Event('change'));
+      check(!fields.hidden&&visible(fields)&&bounds(fields),'project requirements unavailable');
+      check([...fields.querySelectorAll('select')].every(e=>!e.disabled),'project fields disabled');
+      interest.value='APN Partnership';interest.dispatchEvent(new Event('change'));
+      check(fields.hidden&&[...fields.querySelectorAll('select')].every(e=>e.disabled),'unrelated enquiry exposes project fields');
+     }
+     if(location.pathname==='/invitation-samples.html'){
+      const grid=document.getElementById('catGrid');
+      const save=grid.querySelector('[data-save-id]');
+      const id=save.dataset.saveId;
+      const key='allbee-invitation-favorites-v1';
+      if(save.getAttribute('aria-pressed')==='true')save.click();
+      save.click();
+      check(save.getAttribute('aria-pressed')==='true'&&JSON.parse(localStorage.getItem(key)).includes(id),'local favorites not saved');
+      const favoriteFilter=document.getElementById('catSaved');
+      favoriteFilter.click();
+      check(grid.querySelectorAll('.is-card').length===1,'saved-only filtering failed');
+      favoriteFilter.click();
+      const choices=[...grid.querySelectorAll('[data-compare-id]')];
+      choices[0].click();choices[1].click();choices[2].click();
+      check(choices[2].getAttribute('aria-pressed')==='false','comparison exceeded two designs');
+      document.getElementById('catCompareOpen').click();
+      const panel=document.getElementById('catComparison');
+      check(visible(panel)&&bounds(panel)&&panel.querySelectorAll('article').length===2,'comparison panel invalid');
+      document.getElementById('catCompareClear').click();
+      check(panel.hidden,'clear comparison failed');
+      grid.querySelector('[data-save-id="'+id+'"]').click();
+      check(!JSON.parse(localStorage.getItem(key)).includes(id),'favorite removal failed');
      }
      if(location.pathname.endsWith('-invitations.html')){
       const laptop=document.querySelector('.laptop');if(laptop&&visible(laptop))check(bounds(laptop),'category preview outside viewport');

@@ -33,7 +33,7 @@
   <div class="steps" id="steps"></div>
   <div class="stepnum" id="stepnum"></div>
   <div data-ab-style="s0083">
-    <span>1 · Occasion</span><span>›</span><span>2 · Format</span><span>›</span><span>3 · Package</span><span>›</span><span>4 · Details</span><span>›</span><span>5 · Review</span><span>›</span><span>6 · Pay</span>
+    <span>1 · Occasion</span><span>›</span><span>2 · Format</span><span>›</span><span>3 · Package</span><span>›</span><span>4 · Details</span><span>›</span><span>5 · Review</span><span>›</span><span>6 · Confirm</span>
   </div>
   <script src="/assets/flow-order-1.js"></script>
 
@@ -78,19 +78,19 @@
   <!-- Step 5 -->
   <section class="card step hidden" data-step="5">
     <h2>Order summary</h2>
-    <p class="sub">Please review before payment.</p>
+    <p class="sub">Please review your selections before continuing.</p>
     <div class="summary" id="summary"></div>
   </section>
 
   <!-- Step 6 -->
   <section class="card step hidden" data-step="6">
     <div id="payView">
-      <h2>Secure payment</h2>
-      <p class="sub">Pay securely. We will confirm your order after payment verification.</p>
+      <h2>Confirm your order</h2>
+      <p class="sub">Online payment depends on checkout availability. If unavailable, you can save your request without paying.</p>
       <div class="summary" id="paySummary"></div>
-      <button class="btn btn-pay" id="payBtn">Pay <span id="payAmt"></span> &amp; Place Order</button>
-      <div class="err" id="payErr"></div>
-      <div class="secure" id="paymentStatus">🔒 Online checkout status is being checked…</div>
+      <button class="btn btn-pay" id="payBtn">Continue</button>
+      <div class="err" id="payErr" role="alert"></div>
+      <div class="secure" id="paymentStatus" role="status" aria-live="polite">🔒 Online checkout status is being checked…</div>
     </div>
     <div id="resultView" class="result hidden"></div>
   </section>

@@ -39,6 +39,7 @@ const order={event:'',type:'',pkg:'',name:'',mobile:'',email:'',event_date:'',am
   if(!TYPES.some(t=>t.k===order.type))order.type='';})();
 let step=1; const TOTAL=6;
 let selectedTemplate=null;
+let checkoutReady=null;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 
 function renderSteps(){
@@ -54,6 +55,7 @@ function show(){
   if(step===3) buildPackages();
   if(step===5) buildSummary('#summary');
   if(step===6) buildPay();
+  syncChoiceAccessibility();
   renderSteps();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -115,7 +117,24 @@ function buildSummary(sel){
     </div>
     `;
 }
-function buildPay(){ buildSummary('#paySummary'); $('#payAmt').textContent=fmt(amount()); }
+function buildPay(){ buildSummary('#paySummary'); $('#payBtn').textContent=paymentButtonLabel(); }
+function paymentButtonLabel(){
+  return checkoutReady===true ? 'Pay '+fmt(amount())+' & Place Order' :
+    checkoutReady===false ? 'Save Order Request · '+fmt(amount()) : 'Continue · '+fmt(amount());
+}
+function syncChoiceAccessibility(){
+  $$('#evGrid .ev,#typeGrid .opt,#pkgGrid .opt').forEach(el=>{
+    el.setAttribute('role','button');
+    el.tabIndex=0;
+    el.setAttribute('aria-pressed',String(el.classList.contains('sel')));
+  });
+}
+for (const grid of ['#evGrid','#typeGrid','#pkgGrid']){
+  $(grid).addEventListener('keydown',e=>{
+    const target=e.target.closest('.ev,.opt');
+    if(target&&(e.key==='Enter'||e.key===' ')){e.preventDefault();target.click();}
+  });
+}
 
 /* selection events */
 $('#evGrid').addEventListener('click',e=>{
@@ -129,8 +148,8 @@ $('#evGrid').addEventListener('click',e=>{
   $$('#evGrid .ev').forEach(x=>x.classList.toggle('sel',x===c));
   show();
 });
-$('#typeGrid').addEventListener('click',e=>{const c=e.target.closest('.opt');if(!c)return;order.type=c.dataset.type;order.pkg='';$$('#typeGrid .opt').forEach(x=>x.classList.toggle('sel',x===c));});
-$('#pkgGrid').addEventListener('click',e=>{const c=e.target.closest('.opt');if(!c)return;order.pkg=c.dataset.pkg;$$('#pkgGrid .opt').forEach(x=>x.classList.toggle('sel',x===c));});
+$('#typeGrid').addEventListener('click',e=>{const c=e.target.closest('.opt');if(!c)return;order.type=c.dataset.type;order.pkg='';$$('#typeGrid .opt').forEach(x=>x.classList.toggle('sel',x===c));syncChoiceAccessibility();});
+$('#pkgGrid').addEventListener('click',e=>{const c=e.target.closest('.opt');if(!c)return;order.pkg=c.dataset.pkg;$$('#pkgGrid .opt').forEach(x=>x.classList.toggle('sel',x===c));syncChoiceAccessibility();});
 
 /* validation per step */
 function valid(){
@@ -145,7 +164,21 @@ $('#nextBtn').onclick=()=>{ if(!valid()){alert('Please complete this step to con
 $('#backBtn').onclick=()=>{ if(step>1){step--;show();} };
 
 /* ---------- payment ---------- */
-function loadRzp(cb){ if(window.Razorpay)return cb(); const s=document.createElement('script'); s.src='https://checkout.razorpay.com/v1/checkout.js'; s.onload=cb; s.onerror=()=>{$('#payErr').textContent='Could not load the payment gateway. Please try again.';}; document.head.appendChild(s); }
+function loadRzp(cb,onError){
+  if(window.Razorpay)return cb();
+  const script=document.createElement('script');
+  script.src='https://checkout.razorpay.com/v1/checkout.js';
+  let settled=false;
+  const finish=ok=>{
+    if(settled)return;settled=true;clearTimeout(timer);
+    if(!ok){script.remove();onError();return;}
+    try{cb();}catch(_){onError();}
+  };
+  const timer=setTimeout(()=>finish(false),15000);
+  script.onload=()=>finish(typeof window.Razorpay==='function');
+  script.onerror=()=>finish(false);
+  document.head.appendChild(script);
+}
 function showResult(html){ $('#payView').classList.add('hidden'); $('#resultView').classList.remove('hidden'); $('#resultView').innerHTML=html; $('#nav').style.display='none'; renderSteps(); }
 function successView(orderId, paymentId){ gax('payment_success',{template_id:order.template_id||'',template_name:order.template_name||'',event:order.event||'',value:order.amount||0,currency:'INR'}); gax('order_complete',{template_id:order.template_id||'',template_name:order.template_name||'',event:order.event||'',value:order.amount||0,paid:true}); showResult(`<div class="big">🎉</div><h2>Payment submitted</h2><p>Thank you, ${esc(order.name)}. Payment for order <strong>${esc(orderId||'')}</strong> was submitted. We are verifying it now and will confirm your order on WhatsApp at ${esc(order.mobile)}.</p><p class="sub">Keep this reference for support: ${esc(paymentId||orderId||'pending')}</p><div class="ab-order-success-actions"><a class="btn btn-primary" href="/design-brief?order=${encodeURIComponent(orderId||'')}">Share your event details →</a><a class="btn btn-secondary" href="https://wa.me/918903607506">Ask about your payment</a></div>`); }
 
@@ -182,9 +215,9 @@ $('#payBtn').onclick=async(e)=>{
       rzp.on('payment.failed',function(resp){ gax('payment_failure',{template_id:order.template_id||'',event:order.event||'',value:order.amount||0,currency:'INR',reason:(resp&&resp.error&&resp.error.reason)||'failed'}); $('#payErr').textContent='Payment failed or cancelled. Please try again.'; reset(); });
       gax('checkout_start',{template_id:order.template_id||'',template_name:order.template_name||'',event:order.event||'',value:order.amount||0,currency:'INR'});
       rzp.open();
-    });
+    },()=>{ $('#payErr').textContent='Could not load the payment gateway. Please try again.'; reset(); });
   }catch(e){ $('#payErr').textContent='Network error. Please try again.'; reset(); }
-  function reset(){ $('#payBtn').disabled=false; $('#payBtn').innerHTML='Pay <span id="payAmt">'+fmt(amount())+'</span> &amp; Place Order'; }
+  function reset(){ $('#payBtn').disabled=false; $('#payBtn').textContent=paymentButtonLabel(); }
 };
 
 Promise.all([
@@ -200,4 +233,12 @@ Promise.all([
     }
   }).catch(()=>{ selectedTemplate=null; }) : Promise.resolve()
 ]).finally(function(){ show(); gax('order_start',{event:order.event||'',template_id:order.template_id||'',template_name:order.template_name||''}); });
-fetch('/api/health').then(r=>r.json()).then(h=>{const el=document.getElementById('paymentStatus');if(!el)return;if(h&&h.checks&&h.checks.razorpay){el.textContent='🔒 Payments are processed securely via Razorpay. We never store your card details.';}else{el.textContent='ℹ️ Online payment is not active yet. Your order request can still be saved; no payment will be taken until checkout is enabled.';}}).catch(()=>{const el=document.getElementById('paymentStatus');if(el)el.textContent='ℹ️ Online checkout status is unavailable. No payment is taken unless the secure gateway opens.'});
+fetch('/api/health',{cache:'no-store'}).then(r=>r.json()).then(h=>{
+  const c=h&&h.checks;
+  checkoutReady=c?!!(c.razorpay&&c.webhook&&c.appsScript):null;
+  $('#paymentStatus').textContent=checkoutReady===true?'Online payment is available via Razorpay. Card details are not stored by AllBee.':checkoutReady===false?'Online payment is not active. Save your request; the team will contact you about payment. No charge is taken here.':'Online checkout status is unavailable. Continue to check the available payment option.';
+  if(step===6&&!$('#payBtn').disabled)buildPay();
+}).catch(()=>{
+  checkoutReady=null;
+  $('#paymentStatus').textContent='Online checkout status is unavailable. Continue to check the available payment option.';
+});

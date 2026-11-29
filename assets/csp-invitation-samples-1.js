@@ -12,6 +12,27 @@ const STYLE_TAGS=["Architectural", "Auspicious", "Bold", "Cinematic", "Colourful
   document.getElementById('catCategory').innerHTML='<option value="">All categories</option>'+CATEGORIES.map(c=>`<option>${c}</option>`).join('');
   document.getElementById('catStyle').innerHTML='<option value="">All styles</option>'+STYLE_TAGS.map(s=>`<option>${s}</option>`).join('');
   function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+  var known=new Set(TEMPLATES.map(t=>t.id));
+  var saved=new Set(), compared=new Set();
+  try{
+    var stored=JSON.parse(localStorage.getItem('allbee-invitation-favorites-v1')||'[]');
+    if(Array.isArray(stored))saved=new Set(stored.filter(x=>known.has(x)));
+  }catch(_){}
+  function persist(){try{localStorage.setItem('allbee-invitation-favorites-v1',JSON.stringify([...saved]));}catch(_){}}
+  function status(msg){document.getElementById('catSelectionStatus').textContent=msg;}
+  function updateComparison(){
+    var button=document.getElementById('catCompareOpen'), panel=document.getElementById('catComparison');
+    button.textContent='Compare ('+compared.size+'/2)';button.disabled=compared.size!==2;
+    if(compared.size!==2){panel.hidden=true;panel.replaceChildren();}
+    else if(!panel.hidden)renderComparison();
+  }
+  function renderComparison(){
+    var panel=document.getElementById('catComparison');
+    var items=TEMPLATES.filter(t=>compared.has(t.id));
+    if(items.length!==2)return;
+    panel.innerHTML='<h3>Compare your shortlisted designs</h3><div class="cat-comparison-grid">'+items.map(t=>'<article><h4>'+esc(t.name)+'</h4><p><strong>Occasion:</strong> '+esc(t.cat)+'</p><p><strong>Styles:</strong> '+esc(t.tags.join(', '))+'</p><p><strong>Packages:</strong> '+esc(t.pkgs.join(', '))+'</p><a class="btn-secondary" href="/order?event='+encodeURIComponent(t.event)+'&amp;template_id='+encodeURIComponent(t.id)+'">Choose this design</a></article>').join('')+'</div>';
+    panel.hidden=false;
+  }
   var BADGE_LBL={featured:'Featured',popular:'Editor Pick',new:'New',coming:'Coming Soon'};
   var BADGE_CLS={featured:'tb-featured',popular:'tb-popular',new:'tb-new',coming:'tb-coming'};
   function card(t){
@@ -33,6 +54,7 @@ const STYLE_TAGS=["Architectural", "Auspicious", "Bold", "Cinematic", "Colourful
         ${popLine(t)}
         <div class="tpl-tags">${t.tags.map(x=>`<span class="tpl-tag">${esc(x)}</span>`).join('')}</div>
         <div class="tpl-pkgs">Available in: ${t.pkgs.join(' · ')}</div>
+        <div class="cat-card-selection"><button type="button" class="cat-choice" data-save-id="${t.id}" aria-pressed="${saved.has(t.id)}">${saved.has(t.id)?'Saved':'Save design'}</button><button type="button" class="cat-choice" data-compare-id="${t.id}" aria-pressed="${compared.has(t.id)}">${compared.has(t.id)?'Selected':'Compare'}</button></div>
         <div class="is-card-actions">${t.img?`<a href="${t.img}" target="_blank" rel="noopener" class="btn-secondary">Preview</a>`:''}${demoBtn}<a href="${order}" class="btn-secondary">Order Now</a></div>
       </div></article>`;
   }
@@ -40,6 +62,7 @@ const STYLE_TAGS=["Architectural", "Auspicious", "Bold", "Cinematic", "Colourful
     var q=document.getElementById('catSearch').value.trim().toLowerCase();
     var cat=document.getElementById('catCategory').value, st=document.getElementById('catStyle').value, pk=document.getElementById('catPkg').value, sort=document.getElementById('catSort').value;
     var rows=TEMPLATES.filter(t=>{
+      if(document.getElementById('catSaved').checked&&!saved.has(t.id))return false;
       if(q && !((t.name+' '+t.id+' '+t.cat+' '+t.tags.join(' ')).toLowerCase().includes(q))) return false;
       if(cat && t.cat!==cat) return false;
       if(st && !t.tags.includes(st)) return false;
@@ -55,9 +78,29 @@ const STYLE_TAGS=["Architectural", "Auspicious", "Bold", "Cinematic", "Colourful
     document.getElementById('catEmpty').style.display=rows.length?'none':'block';
     grid.innerHTML=rows.map(card).join('');
     grid.querySelectorAll('[data-aos]').forEach(e=>e.classList.add('aos-in'));
+    updateComparison();
   }
   ['catSearch','catCategory','catStyle','catPkg','catSort'].forEach(id=>document.getElementById(id).addEventListener('input',apply));
   document.getElementById('catClear').onclick=function(){['catSearch','catCategory','catStyle','catPkg'].forEach(id=>document.getElementById(id).value='');document.getElementById('catSort').value='featured';apply();};
+  document.getElementById('catSaved').addEventListener('change',apply);
+  document.getElementById('catCompareOpen').addEventListener('click',()=>{renderComparison();document.getElementById('catComparison').scrollIntoView({block:'nearest'});});
+  document.getElementById('catCompareClear').addEventListener('click',()=>{compared.clear();apply();status('Comparison cleared.');});
+  grid.addEventListener('click',e=>{
+    var btn=e.target.closest('[data-save-id],[data-compare-id]');if(!btn)return;
+    var id=btn.dataset.saveId||btn.dataset.compareId;if(!known.has(id))return;
+    if(btn.dataset.saveId){
+      if(saved.has(id))saved.delete(id);else saved.add(id);persist();
+      status(saved.size+' saved design'+(saved.size===1?'':'s')+'.');
+      if(document.getElementById('catSaved').checked){apply();document.getElementById('catSaved').focus();return;}
+      btn.textContent=saved.has(id)?'Saved':'Save design';btn.setAttribute('aria-pressed',String(saved.has(id)));
+    }else{
+      if(compared.has(id))compared.delete(id);
+      else if(compared.size<2)compared.add(id);
+      else {status('Compare up to two designs. Deselect one to add another.');return;}
+      btn.textContent=compared.has(id)?'Selected':'Compare';btn.setAttribute('aria-pressed',String(compared.has(id)));
+      status(compared.size+' of 2 designs selected for comparison.');updateComparison();
+    }
+  });
   apply();
   /* ── social proof + urgency above the grid ── */
   var proof=document.createElement('div');proof.className='cat-urgency-wrap';
@@ -72,7 +115,6 @@ const STYLE_TAGS=["Architectural", "Auspicious", "Bold", "Cinematic", "Colourful
       g.innerHTML=d.reviews.slice(0,8).map(function(r){var n=Math.max(1,Math.min(5,r.rating||5));return '<div class="rev"><div class="stars">'+'&#9733;'.repeat(n)+'</div><p>&ldquo;'+esc(r.review)+'&rdquo;</p><div class="who"><b>'+esc(r.name)+'</b>'+(r.city?' &middot; '+esc(r.city):'')+(r.event_type?' &middot; '+esc(r.event_type):'')+'</div></div>';}).join('');
     } else { rev.style.display='none'; }
   }).catch(function(){rev.style.display='none';});
-  /* ── GA4 catalog event tracking ── */
-  grid.addEventListener('click',function(e){var a=e.target.closest('a');if(!a)return;var card=e.target.closest('.is-card');if(!card)return;var tid=((card.querySelector('.tpl-id')||{}).textContent||'').trim();var lbl=a.textContent.trim().toLowerCase();var ev=lbl.indexOf('demo')>=0?'demo_open':(lbl.indexOf('order')>=0?'order_start':(lbl.indexOf('preview')>=0?'template_preview':'template_click'));try{if(window.gtag)gtag('event',ev,{template_id:tid,source:'catalog'});}catch(_){}});
+  // Generic navigation is tracked centrally only after consent; never bypass the allowlist.
   document.querySelectorAll('[data-scroll="categories"]').forEach(function(b){b.addEventListener('click',function(e){e.preventDefault();var t=document.getElementById('categories');if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});});
 })();

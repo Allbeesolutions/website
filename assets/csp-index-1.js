@@ -455,14 +455,18 @@ window.ALLBEE_CONFIG = window.ALLBEE_CONFIG || {
    STARFALL AURORA (Three.js fragment shader, brand-recolored)
 ───────────────────────────────────────────────────────────────── */
 (function(){
+  var retries = 0;
   function init(){
     var canvas = document.getElementById('sfCanvas');
     if (!canvas) return;
-    if (typeof THREE === 'undefined') {
-      // Three.js still loading — retry shortly
-      return setTimeout(init, 100);
+    // Preserve a lightweight gradient on mobile or reduced-motion devices.
+    if (window.matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)').matches ||
+        (navigator.connection && navigator.connection.saveData)) {
+      canvas.style.display = 'none';
+      return;
     }
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (typeof THREE === 'undefined') {
+      if (retries++ < 20) return setTimeout(init, 100);
       canvas.style.display = 'none';
       return;
     }
@@ -476,7 +480,9 @@ window.ALLBEE_CONFIG = window.ALLBEE_CONFIG || {
 
     var scene = new THREE.Scene();
     var camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: true });
+    var renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, alpha: true }); }
+    catch (_) { canvas.style.display = 'none'; return; }
     // PERF: this is a heavy full-screen fragment shader. Render the soft aurora at a
     // reduced internal resolution and scale iResolution by the SAME factor, so the
     // pattern is pixel-identical (just sampled at fewer points) while the GPU does
@@ -538,13 +544,19 @@ window.ALLBEE_CONFIG = window.ALLBEE_CONFIG || {
     var mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
     scene.add(mesh);
 
-    var raf = null, t0 = performance.now();
+    var raf = null, t0 = performance.now(), visible = true;
     function loop(){
+      if (!visible || document.hidden) { raf = null; return; }
       raf = requestAnimationFrame(loop);
       material.uniforms.iTime.value = (performance.now() - t0) / 1000;
       renderer.render(scene, camera);
     }
-    loop();
+    function syncAnimation(){
+      if (visible && !document.hidden) { if (raf === null) loop(); }
+      else if (raf !== null) { cancelAnimationFrame(raf); raf = null; }
+    }
+    document.addEventListener('visibilitychange', syncAnimation);
+    syncAnimation();
 
     function onResize(){
       var ns = size();
@@ -557,11 +569,8 @@ window.ALLBEE_CONFIG = window.ALLBEE_CONFIG || {
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function(entries){
         entries.forEach(function(e){
-          if (e.isIntersecting) {
-            if (!raf) loop();
-          } else if (raf) {
-            cancelAnimationFrame(raf); raf = null;
-          }
+          visible = e.isIntersecting;
+          syncAnimation();
         });
       }, { threshold: 0 }).observe(hero);
     }

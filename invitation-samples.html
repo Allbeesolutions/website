@@ -239,10 +239,10 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I see a live demo before ordering?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — click “View Demo” on any template to preview a sample invitation with event details, QR code and RSVP, just as your guests would see it."}}, {"@type": "Question", "name": "Can the designs be customised for my event?", "acceptedAnswer": {"@type": "Answer", "text": "Absolutely. Every template can be personalised with your names, dates, venue, photos, colours and language — Tamil, English or Urdu."}}, {"@type": "Question", "name": "How will I receive my invitation?", "acceptedAnswer": {"@type": "Answer", "text": "PDF and image invitations are delivered ready to share on WhatsApp. Website invitations come as a private link you can send to any guest."}}, {"@type": "Question", "name": "Do website invitations support RSVP?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Guests can RSVP directly from your invitation website, and you can track responses and headcounts in one place."}}, {"@type": "Question", "name": "How long does delivery take?", "acceptedAnswer": {"@type": "Answer", "text": "PDF invitations are typically delivered within 24 hours. Website and premium invitations are completed quickly based on your customisation."}}, {"@type": "Question", "name": "How do I place an order?", "acceptedAnswer": {"@type": "Answer", "text": "Click “Order Now” on any design. Choose your package, enter your details, pay securely, then send your content for personalisation and approval."}}]}
 </script>
-<script src="/assets/lead-form.js?v=20261003b"></script>
+<script src="/assets/lead-form.js?v=improve-20261129a"></script>
 <link rel="stylesheet" href="/assets/allbee-assistant.css?v=theme-20261003">
 <script src="/assets/site-theme.js?v=20261003"></script>
-<link rel="stylesheet" href="/assets/site-core.css?v=mobile-20261129">
+<link rel="stylesheet" href="/assets/site-core.css?v=improve-20261129a">
 <link rel="stylesheet" href="/assets/csp-particle.css">
 <link rel="stylesheet" href="/assets/csp-catalog.css">
 <link rel="stylesheet" href="/assets/csp-inline-attrs.css">
@@ -436,7 +436,10 @@
       <select id="catSort" aria-label="Sort"><option value="featured">Featured</option><option value="popular">Editor Picks</option><option value="new">Newest</option><option value="name">Name A–Z</option></select>
       <button class="cat-clear" id="catClear">Clear</button>
     </div>
-    <div class="cat-count" id="catCount"></div>
+    <div class="cat-selection"><label><input type="checkbox" id="catSaved"> Show saved designs only</label><button type="button" id="catCompareOpen" class="btn-secondary" disabled>Compare (0/2)</button><button type="button" id="catCompareClear" class="btn-secondary">Clear comparison</button></div>
+    <p id="catSelectionStatus" class="cat-selection-status" role="status" aria-live="polite">Save designs on this device or select two to compare.</p>
+    <section id="catComparison" class="cat-comparison" aria-label="Compare selected invitation designs" hidden></section>
+    <div class="cat-count" id="catCount" role="status" aria-live="polite"></div>
     <div class="is-grid" id="catGrid"></div>
     <div class="cat-empty" id="catEmpty" data-ab-style="s0091">No templates match your filters.</div>
   </div>

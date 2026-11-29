@@ -1367,3 +1367,31 @@ html[data-site-theme="dark"] .templates-page .card a{color:var(--teal-l)!importa
   .nav-logo{gap:8px}
   .nav-logo-text span{letter-spacing:.7px}
 }
+
+/* Accessible guided quote fields, without changing existing form semantics. */
+.ab-quote-requirements{border:1px solid var(--border);border-radius:var(--r);padding:16px;margin:0 0 16px;min-width:0}
+.ab-quote-requirements[hidden]{display:none}
+.ab-quote-requirements legend{font-weight:700;color:var(--ink);padding:0 6px}
+.ab-quote-requirements .form-sub{font-size:12px;margin:0}
+:where(.ts-photo,.ts-row,.srv-cta,.crsx-enroll):focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+@media(max-width:560px){
+  .ts-showcase .ts-photos{width:100%;gap:8px}
+  .ts-showcase .ts-col{min-width:0;flex:1;gap:8px}
+  .ts-showcase .ts-photo{width:100%;height:auto;aspect-ratio:4/5}
+  .ts-showcase .ts-photo img{filter:none}
+  .ts-showcase .ts-list{width:100%;grid-template-columns:minmax(0,1fr);gap:12px}
+  .ts-showcase .ts-name{font-size:16px;overflow-wrap:anywhere}
+  .ts-showcase .ts-role{font-size:11px;letter-spacing:.08em}
+}
+.ab-course-detail-link{display:inline-flex;align-items:center;color:var(--teal);font-weight:700;min-height:44px;font-size:13px;margin-bottom:6px}
+
+/* Shared comparison and discovery controls */
+.ab-package-compare{margin:24px auto 0;padding:18px;border:1px solid var(--border,#cbd5e1);border-radius:16px;max-width:100%;min-width:0}
+.ab-package-compare summary{cursor:pointer;font-weight:700;padding:8px 0}
+.ab-table-scroll{overflow-x:auto;max-width:100%;margin:14px 0}
+.ab-table-scroll table{border-collapse:collapse;width:100%;min-width:540px;font-size:14px}
+.ab-table-scroll th,.ab-table-scroll td{padding:12px;text-align:left;border-bottom:1px solid var(--border,#cbd5e1);vertical-align:top}
+.ab-package-compare p{margin:12px 0;line-height:1.6}
+.ab-portfolio-search{max-width:520px;margin:0 auto 22px;display:grid;gap:8px}
+.ab-portfolio-search input{width:100%;min-width:0;border:1px solid var(--border,#cbd5e1);border-radius:12px;padding:12px;background:var(--s-0);color:var(--ink);font:inherit}
+.ab-portfolio-search p{font-size:.9rem;opacity:.8}

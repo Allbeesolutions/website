@@ -29,5 +29,23 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "Explore courses",
+      "url": "/courses"
+    },
+    {
+      "name": "Business services",
+      "url": "/services"
+    },
+    {
+      "name": "Invitation templates",
+      "url": "/invitation-samples"
+    },
+    {
+      "name": "Contact AllBee",
+      "url": "/contact"
+    }
   ]
 }

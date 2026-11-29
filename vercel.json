@@ -141,6 +141,30 @@
     {
       "source": "/404",
       "destination": "/404.html"
+    },
+    {
+      "source": "/course-python",
+      "destination": "/course-python.html"
+    },
+    {
+      "source": "/course-ms-office",
+      "destination": "/course-ms-office.html"
+    },
+    {
+      "source": "/course-photoshop",
+      "destination": "/course-photoshop.html"
+    },
+    {
+      "source": "/course-spoken-english",
+      "destination": "/course-spoken-english.html"
+    },
+    {
+      "source": "/course-basic-computers",
+      "destination": "/course-basic-computers.html"
+    },
+    {
+      "source": "/course-hardware",
+      "destination": "/course-hardware.html"
     }
   ],
   "headers": [
