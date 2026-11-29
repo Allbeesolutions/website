@@ -32,12 +32,12 @@ Status key: V = implemented or regression-verified within stated scope; P = part
 |27 Testimonials|G|Need real, approved customer reviews; no fabricated proof.|
 |28 Registration|G|Need verified business registration details.|
 |29 Google Business|G|Need verified profile and owner access.|
-|30 Service FAQs|P|Package scope guidance and course FAQs; further source-backed service questions.|
+|30 Service FAQs|V|Nine source-based service FAQs across services, web development and digital marketing; course FAQs retained.|
 |31 Local SEO|P|Nagore context and six canonical course routes; verified GBP/local evidence pending.|
 |32 Titles/descriptions|V|Eight major pages refined; new pages have individual metadata.|
 |33 Search content|P|Six course detail pages; broader source-backed service content pending.|
 |34 Privacy-safe analytics|V|Direct legacy dispatch removed; opt-in tracker tests pass, no customer/form details sent. Conversion measurement remains limited to approved public actions.|
-|35 CRM reporting|O|Review recorded paid orders, refunds, linked-lead conversion; avoid misleading net revenue.|
+|35 CRM reporting|V|Recorded paid value excludes failed/refunded/cancelled and conflicting payments; deduplicated payment IDs and distinct linked-lead conversion tested. Not reconciled net revenue.|
 |36 Contextual AI|V|Public course knowledge, normalized routes and page-specific prompt suggestions.|
 |37 Guided AI selection|V|Non-sensitive guidance and contact handoff; synthetic provider checks, live provider acceptance pending.|
 |38 APN enquiry|V|Approved category and contact routing; no invented commissions or account access.|
@@ -45,10 +45,13 @@ Status key: V = implemented or regression-verified within stated scope; P = part
 |40 Favorites|V|Local template IDs only, saved-only filter.|
 |41 Compare invitations|V|Maximum two designs, tags and packages, keyboard accessible controls.|
 |42 PWA|P|Manifest shortcuts; physical install test pending. No private data caching.|
-|43 Performance regression|P|Existing HTML weight and mobile layout tests; network/field performance budget outstanding.|
-|44 Monitoring|P|Existing scheduled read-only checks; verify current run and delivery.|
+|43 Performance regression|V|Five source asset size budgets and six course price/duration/route checks integrated in CI; not field Core Web Vitals.|
+|44 Monitoring|V|Scheduled read-only production monitoring verified successful on 28 November (run 46135648257); alert delivery not independently verified.|
 |45 Final acceptance|P|Local suite passed; deployment and remaining gates outstanding.|
 ## Verification
-75 HTML files, 124 images; static audit zero issues. 30 public pages x seven CSS widths = 210 pairs. 27 strict-CSP representative browser interactions; 71 synthetic security checks, 36 MFA checks, 15 analytics tests; pricing, API, template, reference upload/sink, synthetic backup and migration checks pass. No real orders, payments, customer records or production credentials altered. HVD fonts unchanged; admin and demo HTML untouched. User's separate original checkout is not modified.
+75 HTML files, 124 images; static audit zero issues. 30 public pages x seven CSS widths = 210 pairs. 27 strict-CSP representative browser interactions; 71 synthetic security checks, 36 MFA checks, 15 analytics tests; pricing, API, template, reference upload/sink, synthetic backup and migration checks pass. No real orders, payments, customer records or production credentials altered. HVD fonts unchanged; demo HTML untouched. Second batch modifies two admin pages only for reporting scripts/labels. User's separate original checkout is not modified.
 ## Recovery
 Mac disk exhaustion recovered by removing only the identified orphaned synthetic Chrome profile. Do not remove user data. Production Vercel team allbee requires authorization (403). Continue from this isolated branch / deployed main with remaining safe tasks first; verify GitHub CI and production routes before release acceptance.
+
+## Release evidence
+First release f355f6f deployed successfully by Vercel. GitHub static audit run 46239686141 and Pages run 46239685736 succeeded. Production 47 read-only smoke checks and six new course routes passed. Second batch: reporting accuracy, source-backed service FAQs, stale disabled form field exclusion and CI asset/customer-journey budgets. Full local mobile/CSP/security/analytics regressions passed. Production payment and webhook still false; Apps Script/CRM/email/tracking configured but live flows not certified. Remaining P items are not owner gates unless explicitly identified.

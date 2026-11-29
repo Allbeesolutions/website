@@ -25,12 +25,12 @@ function filtered(){const q=$('#search').value.trim().toLowerCase(),s=$('#fStatu
   return ORDERS.filter(o=>{if(q&&!((o.name||'').toLowerCase().includes(q)||(o.mobile||'').toLowerCase().includes(q)||(o.id||'').toLowerCase().includes(q)))return false;if(s&&o.status!==s)return false;if(from&&(o.date||'')<from)return false;if(to&&(o.date||'')>to)return false;return true;});}
 
 function render(){
-  const total=ORDERS.length,rev=ORDERS.reduce((a,o)=>a+(Number(o.amount)||0),0);
-  const pending=ORDERS.filter(o=>['New','Designing','Review'].includes(o.status)).length;
-  const completed=ORDERS.filter(o=>o.status==='Completed').length;
-  const aov=total?Math.round(rev/total):0;
+  const total=ORDERS.length,paid=AllBeeMetrics.paid(ORDERS),rev=AllBeeMetrics.sum(paid);
+  const pending=ORDERS.filter(o=>['New','Review','Order Placed','Payment Confirmed',...FULFILLMENT.filter(s=>s!=='Delivered')].includes(o.status)).length;
+  const completed=ORDERS.filter(o=>['Delivered','Completed'].includes(o.status)).length;
+  const aov=paid.length?Math.round(rev/paid.length):0;
   const overdue=ORDERS.filter(slaOverdue).length;
-  $('#stats').innerHTML=[['Orders',total],['Revenue',fmt(rev),'rev'],['Avg Order',fmt(aov)],['Pending',pending],['Overdue',overdue,overdue?'warn':''],['Completed',completed]]
+  $('#stats').innerHTML=[['Orders',total],['Recorded paid value',fmt(rev),'rev'],['Avg paid order',fmt(aov)],['Pending',pending],['Overdue',overdue,overdue?'warn':''],['Completed',completed]]
     .map(([l,v,c])=>`<div class="stat ${c||''}"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
   $('#pipe').innerHTML=STAGES.map(s=>`<div class="pchip ${activeStage===s?'active':''}" data-stage="${s}"><div class="pc-n">${ORDERS.filter(o=>o.status===s).length}</div><div class="pc-l"><span class="dot"></span>${s}</div></div>`).join('');
   const rows=filtered();$('#empty').style.display=rows.length?'none':'block';
@@ -41,9 +41,12 @@ function render(){
     <div><span class="cell-label">Amount</span><span class="amt">${fmt(o.amount)}</span></div>
     <div><span class="cell-label">Status</span><span class="badge ${BADGE[o.status]||'b-new'}">${esc(o.status)}</span>${slaOverdue(o)?` <span class="badge ab-overdue-badge">⏱ Overdue</span>`:''}${o.assignee&&o.assignee!=='Unassigned'?`<br><small>👤 ${esc(o.assignee)}</small>`:''}</div>
     <div class="ord-actions"><button class="mini" data-view="${esc(o.id)}">View</button></div></div>`).join('');
-  if(!$('#fStatus').dataset.filled){$('#fStatus').innerHTML='<option value="">All statuses</option>'+STAGES.map(s=>`<option>${s}</option>`).join('');$('#fStatus').dataset.filled='1';}
+  if(!$('#fStatus').dataset.filled){$('#fStatus').innerHTML='<option value="">All statuses</option>'+[...new Set([...STAGES,...LIVE_STATUSES])].map(s=>`<option>${s}</option>`).join('');$('#fStatus').dataset.filled='1';}
 }
 /* ---------- operations: SLA, tasks, assignees, notifications ---------- */
+const FULFILLMENT=['Details Submitted','Designing','First Preview Ready','Revision Requested','Revision In Progress','Final Approval','Delivered'];
+const LIVE_STATUSES=['Order Placed','Payment Confirmed',...FULFILLMENT,'Payment Failed','Refunded','Cancelled'];
+function editableStatuses(o){if(MODE==='demo')return STAGES;return AllBeeMetrics.paid([o]).length?[...new Set([o.status,...FULFILLMENT])]:[o.status];}
 const ASSIGNEES=['Unassigned','Haji','Alim','Team'];
 const SLA_DAYS={New:1,Designing:3,Review:2};
 function ageDays(o){var d=o.updated||o.date;if(!d)return 0;var t=Date.parse(d);return isNaN(t)?0:(Date.now()-t)/864e5;}
@@ -71,7 +74,7 @@ function openOrder(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;editing=id
     <div class="field"><label>Amount</label><strong>${fmt(o.amount)}</strong></div>
     <div class="field"><label>Payment ID</label><small>${esc(o.payment_id||'—')}</small></div>
     <div class="field"><label>Lead Source</label>${esc(o.source||'—')}${o.lead_id?` · <a href="/admin/invitation-leads" target="_blank" rel="noopener">${esc(o.lead_id)}</a>`:''}</div>
-    <div class="field"><label>Status</label><select id="eStatus" aria-label="Order status">${STAGES.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="field"><label>Status</label><select id="eStatus" aria-label="Order status">${editableStatuses(o).map(s=>`<option ${s===o.status?'selected':''}>${esc(s)}</option>`).join('')}</select></div>
     <div class="field"><label>Assigned To</label><select id="eAssignee" aria-label="Assigned to">${ASSIGNEES.map(a=>`<option ${a===(o.assignee||'Unassigned')?'selected':''}>${a}</option>`).join('')}</select></div>
     <div class="field"><label>SLA</label>${slaOverdue(o)?`<span class="ab-sla-overdue">⏱ Overdue — ${esc(o.status)} for ${Math.floor(ageDays(o))}d</span>`:'<span class="ab-sla-ok">✓ On track</span>'}</div>
     <div class="field"><label>Order Date</label>${esc(o.date||'—')}</div></div>
@@ -88,7 +91,7 @@ function openOrder(id){const o=ORDERS.find(x=>x.id===id);if(!o)return;editing=id
     <div class="field"><label>Add Note</label><textarea id="eNote" aria-label="Add note" rows="2" placeholder="Log an update…"></textarea></div>`;
   $('#modal').classList.add('open');}
 function closeModal(){$('#modal').classList.remove('open');editing=null;}
-async function save(){const o=ORDERS.find(x=>x.id===editing);if(!o)return;const status=$('#eStatus').value,note=$('#eNote').value.trim();let notes=o.notes||'';if(note){notes=(notes?notes+'\n':'')+`[${new Date().toISOString().slice(0,10)}] ${note}`;}const patch={status,notes};const asg=$('#eAssignee');if(asg)patch.assignee=asg.value;const dlv=$('#eDelivery');if(dlv)patch.delivery=dlv.value.trim();try{await apiUpdate(o.id,patch);Object.assign(o,patch);toast('Order updated');closeModal();render();}catch(e){toast('Save failed');}}
+async function save(){const o=ORDERS.find(x=>x.id===editing);if(!o)return;const status=$('#eStatus').value,note=$('#eNote').value.trim();let notes=o.notes||'';if(note){notes=(notes?notes+'\n':'')+`[${new Date().toISOString().slice(0,10)}] ${note}`;}const patch={notes};if(status!==o.status)patch.status=status;const asg=$('#eAssignee');if(asg)patch.assignee=asg.value;const dlv=$('#eDelivery');if(dlv)patch.delivery=dlv.value.trim();try{await apiUpdate(o.id,patch);Object.assign(o,patch);toast('Order updated');closeModal();render();}catch(e){toast('Save failed');}}
 
 $('#passGo').onclick=()=>unlock($('#passInput').value);$('#passInput').addEventListener('keydown',e=>{if(e.key==='Enter')unlock($('#passInput').value);});
 $('#demoLink').onclick=loadDemo;$('#signoutBtn').onclick=()=>window.AllBeeAdminAuth.signOut();
@@ -100,7 +103,7 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-view]');
 
 /* ---------- reporting ---------- */
 let reportsOn=false;
-function group(key){const m={};ORDERS.forEach(o=>{const k=key(o)||'—';(m[k]=m[k]||{count:0,rev:0}).count++;m[k].rev+=Number(o.amount)||0;});return m;}
+function group(key){const m=Object.create(null);AllBeeMetrics.paid(ORDERS).forEach(o=>{const k=key(o)||'—';(m[k]=m[k]||{count:0,rev:0}).count++;m[k].rev+=Number(o.amount)||0;});return m;}
 function bars(obj,title){
   const ents=Object.entries(obj).sort((a,b)=>b[1].rev-a[1].rev);const max=Math.max(1,...ents.map(e=>e[1].rev));
   return `<div class="rep-card"><h3>${title}</h3>${ents.map(([k,v])=>`
@@ -111,13 +114,13 @@ function bars(obj,title){
 function renderReports(){
   const ym=new Date().toISOString().slice(0,7);
   const month=ORDERS.filter(o=>(o.date||'').slice(0,7)===ym);
-  const monthRev=month.reduce((a,o)=>a+(Number(o.amount)||0),0);
-  $('#reports').innerHTML=`<div class="rep-grid">
-    <div class="rep-card rep-month"><div><div class="l ab-report-label">Revenue this month</div><div class="big">${fmt(monthRev)}</div></div><div><div class="l ab-report-label">Orders this month</div><div class="big ab-teal-amount">${month.length}</div></div></div>
-    ${bars(group(o=>o.package),'Revenue by Package')}
-    ${bars(group(o=>o.event_type),'Revenue by Event Type')}
-    ${bars(group(o=>o.source||'direct'),'Lead Source Performance')}
-    ${bars(group(o=>o.template_name||o.template_id||'—'),'Template Performance')}
+  const monthRev=AllBeeMetrics.sum(AllBeeMetrics.paid(month));
+  $('#reports').innerHTML=`<p>Recorded paid value excludes failed, refunded and cancelled orders; it is not reconciled net revenue.</p><div class="rep-grid">
+    <div class="rep-card rep-month"><div><div class="l ab-report-label">Recorded paid value this month</div><div class="big">${fmt(monthRev)}</div></div><div><div class="l ab-report-label">Orders this month</div><div class="big ab-teal-amount">${month.length}</div></div></div>
+    ${bars(group(o=>o.package),'Recorded paid value by Package')}
+    ${bars(group(o=>o.event_type),'Recorded paid value by Event Type')}
+    ${bars(group(o=>o.source||'direct'),'Paid orders by Source')}
+    ${bars(group(o=>o.template_name||o.template_id||'—'),'Paid orders by Template')}
   </div>`;
 }
 $('#reportsBtn').onclick=()=>{

@@ -17,7 +17,7 @@ window.AllBeeForms = {
     lines.push(subject && subject.value ? subject.value : 'New website enquiry - AllBee Solutions');
     lines.push('');
     Array.from(form.elements).forEach(function(field){
-      if (!field.name || field.name === '_gotcha' || field.name === '_subject') return;
+      if (field.disabled || !field.name || field.name === '_gotcha' || field.name === '_subject') return;
       if ((field.type === 'checkbox' || field.type === 'radio') && !field.checked) return;
       const value = String(field.value || '').trim();
       if (!value) return;

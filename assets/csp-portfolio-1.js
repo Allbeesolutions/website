@@ -141,7 +141,7 @@ var PF_PROJECTS = [
     industry: 'Digital Invitations & Events',
     featured: false,
     img: '/assets/portfolio/invitations.jpg',
-    summary: 'A complete digital invitation platform with 34+ unique design templates, website delivery, PDF delivery, order management, and integrated customer review collection.',
+    summary: 'A complete digital invitation platform with 48 catalogue entries, website delivery, PDF delivery, order management, and integrated customer review collection.',
     challenge: 'Families and businesses in Tamil Nadu needed a professional, affordable alternative to printed invitations — with fast delivery and multiple format options.',
     solution: 'Built a full-stack invitation platform: a public catalog with 34+ live demo designs, a Razorpay-integrated order system, PDF and website delivery options, and WhatsApp-based customer support.',
     results: '34+ live design templates across Wedding, Nikah, Birthday, Housewarming, and Business categories, with a complete order-to-delivery workflow.',

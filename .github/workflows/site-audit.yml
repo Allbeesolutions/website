@@ -24,6 +24,7 @@ jobs:
           node scripts/invitation-order-integrity-check.mjs
           node scripts/contextual-enquiry-check.mjs
           node scripts/site-quality-check.mjs
+          node scripts/customer-journey-check.mjs
           node scripts/whatsapp-template-check.mjs
           node scripts/api-regression.mjs
           node scripts/reference-upload-check.mjs
@@ -36,6 +37,7 @@ jobs:
           node scripts/verify-website-ai.cjs
           node scripts/admin-mfa-check.mjs
           node scripts/admin-csp-check.mjs
+          node scripts/admin-metrics-check.mjs
           node scripts/flow-csp-check.mjs
           node scripts/public-csp-check.mjs
           node scripts/inline-style-csp-check.mjs

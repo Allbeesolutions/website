@@ -1395,3 +1395,9 @@ html[data-site-theme="dark"] .templates-page .card a{color:var(--teal-l)!importa
 .ab-portfolio-search{max-width:520px;margin:0 auto 22px;display:grid;gap:8px}
 .ab-portfolio-search input{width:100%;min-width:0;border:1px solid var(--border,#cbd5e1);border-radius:12px;padding:12px;background:var(--s-0);color:var(--ink);font:inherit}
 .ab-portfolio-search p{font-size:.9rem;opacity:.8}
+
+.ab-service-faq details{margin:12px 0;border:1px solid var(--border);border-radius:var(--r);background:var(--s-0);padding:0 16px;color:var(--ink)}
+.ab-service-faq summary{cursor:pointer;font-weight:700;padding:16px 0}
+.ab-service-faq details p{padding:0 0 16px;color:var(--ink-2)}
+.ab-service-faq .section-container{max-width:920px}
+.ab-service-faq a{color:var(--teal-d);font-weight:700}
