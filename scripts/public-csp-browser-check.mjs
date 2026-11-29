@@ -100,7 +100,15 @@ const harness=`(function(){
        if(!el.classList.contains('is-active'))throw Error('Team hover failed');
        el.dispatchEvent(new MouseEvent('mouseleave'));
        if(el.classList.contains('is-active'))throw Error('Team unhover failed');
-       behavior='team hover works';
+       var photo=document.querySelector('.ts-photo[data-id="m6"]');
+       var row=document.querySelector('.ts-row[data-id="m6"]');
+       if(!photo||!row||!row.textContent.includes('H Mohammed Maqdoom Ahmed')||!row.textContent.includes('APN Partner · B.COM CA'))throw Error('Updated partner profile missing');
+       if(!photo.querySelector('img').getAttribute('src').endsWith('h-mohammed-maqdoom-ahmed.webp'))throw Error('Partner portrait missing');
+       photo.dispatchEvent(new MouseEvent('mouseenter'));
+       if(!photo.classList.contains('is-active')||!row.classList.contains('is-active'))throw Error('Partner hover synchronization failed');
+       photo.dispatchEvent(new MouseEvent('mouseleave'));
+       if(photo.classList.contains('is-active')||row.classList.contains('is-active'))throw Error('Partner hover reset failed');
+       behavior='team hover and APN profile works';
      }else if(p.endsWith('/blessed-abode.html')){
        var f=document.querySelector('form[data-csp-demo-submit="show-ok"]');
        f.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
