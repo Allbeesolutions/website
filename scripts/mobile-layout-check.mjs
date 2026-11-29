@@ -28,12 +28,21 @@ const server=http.createServer((req,res)=>{
  }catch{if(!res.headersSent)res.writeHead(404);if(!res.writableEnded)res.end();}
 });
 await new Promise(r=>server.listen(0,'127.0.0.1',r));
-const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+const proc=spawn(chrome,['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:['ignore','ignore','pipe']});
+let browserLog='',browserError=null;
+proc.stderr.on('data',chunk=>{browserLog=(browserLog+String(chunk)).slice(-6000);});
+proc.on('error',err=>{browserError=err;});
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 let ws,serial=0,checks=0;const pending=new Map(),failures=[];
 try{
- for(let i=0;i<150&&!existsSync(path.join(profile,'DevToolsActivePort'));i++)await delay(80);
- const port=readFileSync(path.join(profile,'DevToolsActivePort'),'utf8').split('\n')[0];
+ const portFile=path.join(profile,'DevToolsActivePort');
+ const startupDeadline=Date.now()+45000;
+ while(!existsSync(portFile)&&Date.now()<startupDeadline){
+  if(browserError||proc.exitCode!==null)throw new Error('Chrome startup failed: '+(browserError||proc.exitCode)+'\n'+browserLog);
+  await delay(150);
+ }
+ assert.ok(existsSync(portFile),'Chrome DevTools startup timed out after 45s\n'+browserLog);
+ const port=readFileSync(portFile,'utf8').split('\n')[0];
  const target=(await(await fetch('http://127.0.0.1:'+port+'/json/list')).json()).find(t=>t.type==='page');
  assert.ok(target,'Chrome page target');
  ws=new WebSocket(target.webSocketDebuggerUrl);
