@@ -28,7 +28,8 @@ h1{font-family:var(--font-display);font-size:1.5rem;margin-bottom:4px}
 .opt ul{margin:10px 0 0;padding-left:18px;font-size:.82rem;color:var(--muted)}
 .opt .pop{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;background:var(--gold);color:#3a2c06;padding:3px 9px;border-radius:100px;margin-bottom:8px}
 .evgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-@media(max-width:520px){.evgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.evgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.ev{min-width:0;overflow-wrap:anywhere}}
+@media(max-width:360px){.card{padding:18px}.ev{padding:12px 8px}.nav .btn{padding:12px 18px;min-height:44px}.sline{gap:10px}.sline>span{min-width:0;overflow-wrap:anywhere}}
 .ev{border:1.5px solid var(--border);border-radius:12px;padding:14px 10px;text-align:center;cursor:pointer;font-weight:700;font-size:.86rem;transition:border-color .2s,transform .2s}
 .ev:hover{transform:translateY(-2px)}.ev.sel{border-color:var(--teal);background:rgba(15,123,110,.05)}
 .field{margin-bottom:14px}

@@ -1332,3 +1332,38 @@ html[data-site-theme="dark"] .templates-page .card{
   box-shadow:var(--shadow-1)!important;
 }
 html[data-site-theme="dark"] .templates-page .card a{color:var(--teal-l)!important}
+
+/* Responsive contract: this shared sheet loads after page-specific CSS.
+   Keep its desktop grid defaults from undoing the earlier mobile breakpoints. */
+@media (max-width:1024px){
+  .hero-inner{grid-template-columns:minmax(0,1fr);gap:40px;padding:60px 24px}
+  .why-grid,.srv-grid,.courses-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .tm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:768px){
+  .section{padding:64px 0}
+  .section-container,.nav-inner{padding-inline:20px}
+  .nav-logo{min-width:0}
+  .nav-logo img,.hamburger{flex-shrink:0}
+  .nav-logo-text{min-width:0}
+  .nav-logo-text strong{font-size:14px;overflow-wrap:anywhere}
+  .nav-logo-text span{font-size:8px;letter-spacing:1.2px}
+  .courses-grid,.tm-grid,.gallery-grid,.cert-grid{grid-template-columns:minmax(0,1fr)}
+  .why-grid,.srv-grid{gap:14px;margin-top:30px}
+  .why-card,.srv-card{min-width:0;padding:24px 20px;overflow-wrap:break-word}
+  .srv-cta{min-height:44px;max-width:100%;text-align:center;white-space:normal}
+  .srv-cta svg{flex-shrink:0}
+  .abp-url{overflow-wrap:anywhere;word-break:break-word}
+}
+@media (max-width:600px){
+  .why-grid,.srv-grid{grid-template-columns:minmax(0,1fr)}
+  .srv-card{border-radius:var(--r-lg)}
+  .srv-desc,.why-desc{font-size:14px;line-height:1.65}
+  .srv-cta{width:100%;font-size:14px}
+}
+@media (max-width:360px){
+  .section-container,.nav-inner{padding-inline:16px}
+  .nav-inner{gap:10px}
+  .nav-logo{gap:8px}
+  .nav-logo-text span{letter-spacing:.7px}
+}

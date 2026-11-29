@@ -16,3 +16,10 @@
   background:#fff; color:#202838; border:1px solid #aaa; border-radius:10px;
   padding:6px 10px; font:12px system-ui,sans-serif; cursor:pointer;
 }
+
+/* Keep privacy settings away from the assistant launcher on narrow phones. */
+@media(max-width:600px){
+  #allbee-analytics-manage{left:12px;right:auto;bottom:calc(12px + env(safe-area-inset-bottom));min-height:36px;max-width:calc(100vw - 110px)}
+  #allbee-analytics-choice{bottom:calc(12px + env(safe-area-inset-bottom));max-height:calc(100dvh - 24px);overflow:auto}
+  #allbee-analytics-choice button{min-height:44px;margin-bottom:6px}
+}
