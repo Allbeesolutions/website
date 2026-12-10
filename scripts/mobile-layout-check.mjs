@@ -57,7 +57,7 @@ try{
  await cmd('Page.enable');await cmd('Network.enable');
  await cmd('Network.setBlockedURLs',{urls:['https://*','http://fonts*']});
  await cmd('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
- const pages=readdirSync(root).filter(x=>x.endsWith('.html')&&!x.startsWith('google21'));
+ const pages=readdirSync(root).filter(x=>x.endsWith('.html')&&!x.startsWith('google21')&&(!process.env.MOBILE_PAGE||x===process.env.MOBILE_PAGE));
  const widths=(process.env.MOBILE_WIDTHS||'320,375,390,414,430,768,820').split(',').map(Number);
  for(const width of widths){
   await cmd('Emulation.setDeviceMetricsOverride',{width,height:844,deviceScaleFactor:2,mobile:true});
@@ -88,6 +88,26 @@ try{
          if(visible(el))check(!clipped(el),'clipped card content: '+el.textContent.trim().slice(0,50));
         }
        }
+     }
+     if(location.pathname==='/about.html'&&w<=820){
+      const card=document.querySelector('.tg-panel--haji');
+      const img=card.querySelector('.tg-img'),name=card.querySelector('.tg-name'),social=card.querySelector('.tg-instagram-link');
+      card.classList.add('is-open');
+      img.loading='eager'; await img.decode(); await document.fonts.ready;
+      const r=card.getBoundingClientRect(),im=img.getBoundingClientRect(),ns=getComputedStyle(name),ss=getComputedStyle(social);
+      const range=document.createRange();range.selectNodeContents(name);
+      check(img.naturalWidth===1122&&img.naturalHeight===898,'original portrait missing');
+      check(im.height<r.height&&getComputedStyle(img).objectFit==='contain','portrait not zoomed out');
+      check(ns.whiteSpace==='nowrap'&&range.getBoundingClientRect().width<=name.clientWidth+1,'full founder name clips');
+      check(parseFloat(ss.width)===30&&parseFloat(ss.top)===8&&parseFloat(ss.right)===8,'Instagram icon not compact');
+      check(card.querySelector('.tg-role').textContent==='Co-Founder & CFO'&&card.querySelector('.tg-qual').textContent==='BBA(fs), LLB(Hons)','founder caption changed');
+      card.classList.remove('is-open');
+     }
+     if(location.pathname==='/about.html'&&w>820){
+      const card=document.querySelector('.tg-panel--haji'),img=card.querySelector('.tg-img'),social=card.querySelector('.tg-instagram-link');
+      const is=getComputedStyle(img),ss=getComputedStyle(social);
+      check(parseFloat(is.width)>=575&&Math.abs(parseFloat(is.height)-card.clientHeight)<1,'desktop portrait framing changed');
+      check(parseFloat(ss.width)===44&&parseFloat(ss.top)===18&&parseFloat(ss.right)===18,'desktop Instagram sizing changed');
      }
      const home=location.pathname==='/index.html';
      if(home&&w<=820){

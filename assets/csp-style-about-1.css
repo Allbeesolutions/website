@@ -2874,7 +2874,24 @@ body[data-hero="starfall"] #navbar:not(.scrolled) .nav-cta-btn:hover {
 /* Keep Haji’s full portrait height visible as the gallery card expands. */
 .tg-panel--haji { background: #182630; }
 .tg-panel--haji .tg-img { left: calc(50% + clamp(0px, calc(69px - 12%), 45px)); right: auto; width: max(100%, 575px); max-width: none; height: 100%; object-fit: contain; object-position: center; background: #182630; transform: translateX(-50%); }
-@media (max-width: 820px) { .tg-panel--haji .tg-img { width: max(100%, 350px); left: calc(50% + clamp(0px, calc(42px - 12%), 28px)); } }
+/* Mobile only: reveal more of the original portrait, using its natural aspect ratio. */
+@media (max-width: 820px) {
+  .tg-panel--haji { container-type: inline-size; }
+  .tg-panel--haji .tg-img {
+    width: max(100%, 280px); height: 88%;
+    left: calc(50% + clamp(0px, calc(34px - 12%), 22px));
+    object-position: center top;
+  }
+  .tg-panel--haji .tg-info .tg-name {
+    font-size: clamp(8px, 5.8cqw, 15px);
+    white-space: nowrap; overflow-wrap: normal; hyphens: none;
+  }
+  .tg-panel--haji .tg-instagram-link {
+    top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 9px;
+  }
+  .tg-panel--haji .tg-instagram-link svg { width: 15px; height: 15px; }
+  .tg-panel--haji .tg-instagram-link::after { content: ""; position: absolute; inset: -7px; }
+}
 .tg-panel--haji:hover .tg-img, .tg-panel--haji:focus .tg-img, .tg-panel--haji:focus-visible .tg-img, .tg-panel--haji:active .tg-img, .tg-panel--haji.is-open .tg-img { transform: translateX(-50%); }
 .tg-shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(4,16,14,.86) 0%, rgba(4,16,14,.35) 38%, transparent 64%);
   opacity: .82; transition: opacity .55s; }
