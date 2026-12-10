@@ -98,6 +98,9 @@ try{
       const range=document.createRange();range.selectNodeContents(name);
       check(img.naturalWidth===1122&&img.naturalHeight===898,'original portrait missing');
       check(im.height<r.height&&getComputedStyle(img).objectFit==='contain','portrait not zoomed out');
+      check(Math.abs(im.bottom-r.bottom)<1&&getComputedStyle(img).objectPosition==='50% 100%','portrait not anchored to card bottom');
+      check(Math.abs(im.height-r.height*.88)<1,'approved portrait scale changed');
+      check(getComputedStyle(card,'::before').backgroundImage.includes('haji-team-portrait-20261002.webp'),'original background edge missing');
       check(ns.whiteSpace==='nowrap'&&range.getBoundingClientRect().width<=name.clientWidth+1,'full founder name clips');
       check(parseFloat(ss.width)===30&&parseFloat(ss.top)===8&&parseFloat(ss.right)===8,'Instagram icon not compact');
       check(card.querySelector('.tg-role').textContent==='Co-Founder & CFO'&&card.querySelector('.tg-qual').textContent==='BBA(fs), LLB(Hons)','founder caption changed');
