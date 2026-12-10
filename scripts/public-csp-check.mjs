@@ -34,7 +34,7 @@ for(const page of pages){
   }
   assert.ok(!/\s(onclick|onload|onerror|onsubmit|onblur|onfocus|onmouseenter|onmouseleave|onmouseover|onmouseout|onchange|oninput|onkeydown|onkeyup)\s*=/.test(html),`Unexpected inline event handler: ${page}`);
   assert.ok(!/<style(?:\s[^>]*)?>/i.test(html),`Inline style block must be external: ${page}`);
-  const links=[...html.matchAll(/<link\b[^>]*\bhref="(\/assets\/csp-style-[^"]+\.css)"[^>]*>/gi)];
+  const links=[...html.matchAll(/<link\b[^>]*\bhref="(\/assets\/csp-style-[^"?#]+\.css)(?:\?[^"#]*)?"[^>]*>/gi)];
   for(const link of links){
     const filename=resolve(root,link[1].slice(1));
     assert.ok(filename.startsWith(root+'/')&&existsSync(filename),`Missing CSS: ${link[1]} in ${page}`);
@@ -64,7 +64,7 @@ for(const page of pages){
 assert.ok(checked>=69,'Expected all static pages including demo routes');
 assert.ok(styles===111,'111 inline stylesheet blocks should be extracted without omission');
 assert.ok(stylePages===59,'59 pages with inline style blocks should have extracted CSS');
-assert.ok(new Set([...pages.flatMap(page=>[...readFileSync(resolve(root,page),'utf8').matchAll(/href="(\/assets\/csp-style-[^"]+\.css)"/g)].map(m=>m[1]))]).size===63,'Deduplicated stylesheets should be shared across pages');
+assert.ok(new Set([...pages.flatMap(page=>[...readFileSync(resolve(root,page),'utf8').matchAll(/href="(\/assets\/csp-style-[^"?#]+\.css)(?:\?[^"#]*)?"/g)].map(m=>m[1]))]).size===63,'Deduplicated stylesheets should be shared across pages');
 assert.ok(external>=80,'Expected full script migration and external assets');
 const interactions=readFileSync(resolve(root,'assets/csp-interactions.js'),'utf8');
 for(const action of ['open-modal','close-modal','show-ok','preview-message'])assert.ok(interactions.includes(action));
