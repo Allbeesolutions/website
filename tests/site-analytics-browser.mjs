@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
-const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const imported=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
+const {chromium,webkit}=imported.default||imported;
 const base=process.env.ALLBEE_TEST_ORIGIN||'http://127.0.0.1:49387';
 let verified=0;
 for(const [name,engine,mobile] of [['Chromium',chromium,false],['WebKit mobile',webkit,true]]){
  let browser;
  try{
-  browser=await engine.launch({headless:true});
+  const executablePath=engine===chromium?process.env.ALLBEE_TEST_CHROMIUM_EXECUTABLE:undefined;
+  browser=await engine.launch({headless:true,...(executablePath?{executablePath}:{})});
   const context=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1365,height:768},isMobile:mobile,hasTouch:mobile});
   for(const route of ['/', '/demo/royal-scroll.html']){
    const page=await context.newPage();
@@ -13,6 +15,9 @@ for(const [name,engine,mobile] of [['Chromium',chromium,false],['WebKit mobile',
    page.on('request',req=>{if(req.url().includes('googletagmanager.com/gtag/js'))thirdParty.push(req.url())});
    await page.route('**/*',req=>req.request().url().startsWith(base)?req.continue():req.abort());
    await page.goto(base+route,{waitUntil:'domcontentloaded',timeout:20000});
+   await page.locator('#allbee-analytics-manage').waitFor({timeout:13000});
+   assert.equal(await page.locator('#allbee-analytics-choice').count(),0);
+   await page.locator('#allbee-analytics-manage').click();
    await page.locator('#allbee-analytics-choice').waitFor({timeout:13000});
    assert.equal(thirdParty.length,0,`${name} ${route}: Google loaded before consent`);
    assert.equal(await page.locator('script[src*="googletagmanager.com/gtag/js"]').count(),0);

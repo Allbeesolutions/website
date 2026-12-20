@@ -46,14 +46,18 @@ const harness=`(function(){
        if(!a||!b)throw Error('Modal controls missing');
        a.click();if(!document.getElementById('enrollModal').classList.contains('open'))throw Error('Modal failed to open');
        b.click();if(document.getElementById('enrollModal').classList.contains('open'))throw Error('Modal failed to close');
-       var consent=document.getElementById('allbee-analytics-choice');
        var manage=document.getElementById('allbee-analytics-manage');
        var sheet=document.querySelector('link[data-allbee-analytics-css]');
-       if(!consent||!manage||!sheet)throw Error('Consent controls or external CSS missing');
+       if(!manage||!sheet)throw Error('Privacy settings or external CSS missing');
+       if(document.getElementById('allbee-analytics-choice'))throw Error('Unsolicited analytics popup');
        if(!sheet.sheet || !sheet.sheet.cssRules.length)throw Error('Consent CSS failed to load');
-       if(getComputedStyle(consent).position!=='fixed')throw Error('Consent banner CSS not applied');
        if(document.querySelector('script[src*="googletagmanager.com/gtag/js"]'))
          throw Error('Analytics started before consent');
+       manage.click();
+       var consent=document.getElementById('allbee-analytics-choice');
+       if(!consent||getComputedStyle(consent).position!=='fixed')throw Error('Privacy settings did not open with external CSS');
+       if(document.querySelector('script[src*="googletagmanager.com/gtag/js"]'))
+         throw Error('Opening privacy settings counted as consent');
        var no=[].slice.call(consent.querySelectorAll('button')).find(function(x){return x.textContent==='No thanks';});
        if(!no)throw Error('Consent opt-out button missing');
        no.click();
