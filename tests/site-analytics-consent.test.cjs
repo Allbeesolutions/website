@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const source = fs.readFileSync(path.join(root, 'assets/site-analytics.js'), 'utf8');
 
-function simulate({ pathname = '/', search = '', hash = '', consent = null, dnt = false } = {}) {
+function simulate({ pathname = '/', search = '', hash = '', consent = null, dnt = false, gpc = false } = {}) {
   const storage = new Map(consent ? [['allbee-analytics-consent-v2', consent]] : []);
   const scripts = [];
   const styles = [];
@@ -38,10 +38,11 @@ function simulate({ pathname = '/', search = '', hash = '', consent = null, dnt 
     getElementById(id) { const find = el => el.id === id ? el : el.children.map(find).find(Boolean); return find(body) ?? null; },
     addEventListener() {},
   };
-  const window = {};
+  const winEvents=new Map();
+  const window = {addEventListener(name,fn){(winEvents.get(name)??winEvents.set(name,[]).get(name)).push(fn);}};
   const location = { pathname, search, hash, origin: 'https://allbee.example', reload: () => { reloads++; } };
   vm.runInNewContext(source, { window, document, location,
-    navigator: { doNotTrack: dnt ? '1' : '0', globalPrivacyControl: false },
+    navigator: { doNotTrack: dnt ? '1' : '0', globalPrivacyControl: gpc },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, val) => storage.set(key, val) },
     Date,
   }, { timeout: 1000 });
@@ -50,7 +51,7 @@ function simulate({ pathname = '/', search = '', hash = '', consent = null, dnt 
     assert.ok(btn, `Missing consent action: ${caption}`);
     btn.click();
   };
-  return { window, document, storage, scripts, styles, click, reloads: () => reloads };
+  return { window, document, location, winEvents, storage, scripts, styles, click, reloads: () => reloads };
 }
 
 test('never loads Google Analytics or sends events before opt-in', () => {
@@ -60,6 +61,8 @@ test('never loads Google Analytics or sends events before opt-in', () => {
   assert.deepEqual(s.styles, ['/assets/site-analytics.css'], 'Consent UI styling loads locally without loading Google Analytics');
   s.window.AllBeeAnalytics.track('whatsapp_click');
   assert.equal(s.scripts.length, 0);
+  assert.equal(s.document.getElementById('allbee-analytics-choice'),null,'no unsolicited analytics dialog');
+  s.document.getElementById('allbee-analytics-manage').click();
   s.click(s.document.getElementById('allbee-analytics-choice'), 'Allow analytics');
   assert.equal(s.scripts.length, 1);
   assert.match(s.scripts[0], /googletagmanager\.com\/gtag\/js/);
@@ -95,6 +98,8 @@ test('do-not-track and sensitive checkout routes cannot initialize third-party a
 test('public demo pages are counted only after consent, without query strings', () => {
   const s = simulate({ pathname: '/demo/nikah-noor.html' });
   assert.equal(s.scripts.length, 0);
+  assert.equal(s.document.getElementById('allbee-analytics-choice'),null,'no unsolicited analytics dialog');
+  s.document.getElementById('allbee-analytics-manage').click();
   s.click(s.document.getElementById('allbee-analytics-choice'), 'Allow analytics');
   assert.equal(s.scripts.length, 1);
   const config = s.window.dataLayer.find(args => args[0] === 'config');
@@ -137,4 +142,27 @@ test('GA4 config sends canonical location only and suppresses full third-party r
  assert.equal(config[2].page_location,'https://allbee.example/demo/nikah-noor');
  assert.equal(config[2].page_referrer,'');
  assert.equal(config[2].page_path,'/demo/nikah-noor');
+});
+
+test('closing optional settings is not consent and cross-tab withdrawal disables GA dispatch',()=>{
+ const s=simulate();
+ s.document.getElementById('allbee-analytics-manage').click();
+ s.click(s.document.getElementById('allbee-analytics-choice'),'Close');
+ assert.equal(s.scripts.length,0);
+ assert.equal(s.storage.has('allbee-analytics-consent-v2'),false);
+ const active=simulate({consent:'yes'});
+ active.storage.set('allbee-analytics-consent-v2','no');
+ for(const fn of active.winEvents.get('storage')||[])fn({key:'allbee-analytics-consent-v2'});
+ assert.equal(active.window['ga-disable-G-TEX4FWGJFQ'],true);
+ const before=active.window.dataLayer.filter(args=>args[0]==='event').length;
+ active.window.AllBeeAnalytics.track('cta_click');
+ assert.equal(active.window.dataLayer.filter(args=>args[0]==='event').length,before);
+});
+test('GPC takes precedence; moving to a private hash disables the resident tag',()=>{
+ const blocked=simulate({consent:'yes',gpc:true});
+ assert.equal(blocked.scripts.length,0);
+ const active=simulate({consent:'yes'});
+ active.location.hash='#private';
+ for(const fn of active.winEvents.get('hashchange')||[])fn({});
+ assert.equal(active.window['ga-disable-G-TEX4FWGJFQ'],true);
 });
